@@ -1,8 +1,9 @@
 <script>
+    import toast, { Toaster } from 'svelte-french-toast'
+
     let username = $state('')
     let password = $state('')
     let loggedInAs = $state(null)
-    let error = $state('')
 
     async function login(event) {
         event.preventDefault()
@@ -16,17 +17,20 @@
 
         if (response.ok) {
             loggedInAs = result.username
-            error = ''
+            toast.success('Logged in!')
         } else {
-            error = result.message
+            toast.error(result.message)
         }
     }
 
     async function logout() {
         await fetch('/auth/logout', { method: 'POST' })
         loggedInAs = null
+        toast.success('Logged out')
     }
 </script>
+
+<Toaster />
 
 {#if loggedInAs}
     <p>Logged in as {loggedInAs}</p>
@@ -37,5 +41,4 @@
         <input type="password" placeholder="Password" bind:value={password} />
         <button>Log in</button>
     </form>
-    <p>{error}</p>
 {/if}
